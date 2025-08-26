@@ -1,0 +1,94 @@
+paket belajar.sunda;
+
+// Program latihan dasar SundaLang
+// Mencakup: variabel, operator, kondisi, loop
+
+umum kelas LatihanDasar {
+    umum statis void utama(teks[] args) {
+        System.out.println("=== LATIHAN DASAR SUNDALANG ===");
+        System.out.println();
+        
+        // 1. Variabel dan tipe data
+        System.out.println("1. VARIABEL DAN TIPE DATA");
+        teks ngaran = "Budi Santoso";
+        wilangan umur = 20;
+        desimal tinggi = 175.5f;
+        leres_lepat mahasiswa = leres;
+        
+        System.out.println("Ngaran: " + ngaran);
+        System.out.println("Umur: " + umur + " taun");
+        System.out.println("Tinggi: " + tinggi + " cm");
+        System.out.println("Mahasiswa: " + mahasiswa);
+        System.out.println();
+        
+        // 2. Operator aritmatika
+        System.out.println("2. OPERATOR ARITMATIKA");
+        wilangan a = 15;
+        wilangan b = 4;
+        
+        System.out.println(a + " + " + b + " = " + (a + b));
+        System.out.println(a + " - " + b + " = " + (a - b));
+        System.out.println(a + " * " + b + " = " + (a * b));
+        System.out.println(a + " / " + b + " = " + (a / b));
+        System.out.println(a + " % " + b + " = " + (a % b));
+        System.out.println();
+        
+        // 3. Kondisi IF-ELSE
+        System.out.println("3. KONDISI IF-ELSE");
+        wilangan nilai = 85;
+        
+        upami (nilai >= 90) {
+            System.out.println("Grade A - Alus pisan!");
+        } tapi upami (nilai >= 80) {
+            System.out.println("Grade B - Alus!");
+        } tapi upami (nilai >= 70) {
+            System.out.println("Grade C - Cukup");
+        } tapi {
+            System.out.println("Grade D - Kudu diajar deui");
+        }
+        System.out.println();
+        
+        // 4. Loop FOR
+        System.out.println("4. LOOP FOR - Hitung 1 s/d 5");
+        pikeun (wilangan i = 1; i <= 5; i++) {
+            System.out.println("Hitungan: " + i);
+        }
+        System.out.println();
+        
+        // 5. Loop WHILE
+        System.out.println("5. LOOP WHILE - Countdown");
+        wilangan countdown = 5;
+        bari (countdown > 0) {
+            System.out.println("Countdown: " + countdown);
+            countdown--;
+        }
+        System.out.println("Selesai!");
+        System.out.println();
+        
+        // 6. Array
+        System.out.println("6. ARRAY");
+        wilangan[] angka = {10, 20, 30, 40, 50};
+        System.out.println("Isi array:");
+        pikeun (wilangan i = 0; i < angka.length; i++) {
+            System.out.println("Index " + i + ": " + angka[i]);
+        }
+        System.out.println();
+        
+        // 7. Method sederhana
+        System.out.println("7. METHOD");
+        wilangan hasil = tambah(10, 5);
+        System.out.println("10 + 5 = " + hasil);
+        
+        salam("Sunda");
+    }
+    
+    // Method untuk menambah dua angka
+    umum statis wilangan tambah(wilangan x, wilangan y) {
+        balik x + y;
+    }
+    
+    // Method untuk salam
+    umum statis void salam(teks bahasa) {
+        System.out.println("Wilujeng sumping ka bahasa " + bahasa + "!");
+    }
+}

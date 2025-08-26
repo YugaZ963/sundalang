@@ -1,0 +1,15 @@
+# Requirements untuk SundaLang Transpiler
+# Python 3.7+
+
+# Core dependencies
+antlr4-python3-runtime>=4.9.0
+
+# Development dependencies (optional)
+pytest>=6.0.0
+pytest-cov>=2.10.0
+black>=21.0.0
+flake8>=3.8.0
+
+# Documentation (optional)
+sphinx>=4.0.0
+sphinx-rtd-theme>=0.5.0

@@ -1,0 +1,14 @@
+paket belajar.sunda;
+
+umum kelas Tes {
+    umum statis void utama(teks[] args) {
+        System.out.println("Wilujeng Sumping ka SundaLang!");
+        
+        teks ngaran = "Budi";
+        wilangan umur = 25;
+        
+        upami (umur >= 17) {
+            System.out.println(ngaran + " geus dewasa");
+        }
+    }
+}

@@ -1,0 +1,6 @@
+#!/bin/bash
+# SundaLang Transpiler Launcher
+# Usage: ./sundalang input.sunda [output.java]
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+python3 "$SCRIPT_DIR/src/sundalang_transpiler.py" "$@"

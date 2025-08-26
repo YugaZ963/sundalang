@@ -1,0 +1,673 @@
+Berikut desain lengkap — teknis sekaligus linguistik — untuk **bahasa pemrograman berbasis bahasa Sunda** (kita sebut **SundaLang**) yang dirancang setara Java, mudah diimplementasikan (transpiler → JVM bytecode / Java), dan natural bagi penutur Sunda. Dokumen ini mencakup kata kunci berbahasa Sunda, grammar formal, sistem tipe, OOP, exception, contoh lengkap, arsitektur compiler, dan roadmap implementasi realistis.
+
+> Catatan terminologi: beberapa kata teknis asli Sunda tidak tersedia secara baku; kami memilih kata yang **mudah diucapkan oleh penutur Sunda**, konsisten, dan bisa diterjemahkan kembali ke istilah Java saat kompilasi. Di tiap bagian disertakan **padanan Java**.
+
+---
+
+# 1. Filosofi desain & tujuan
+
+* **Tujuan:** membuat bahasa yang natural untuk penutur Sunda namun **setara kemampuan** dengan Java (OOP, strong typing, generics, concurrency, ecosystem JVM).
+* **Pendekatan implementasi awal:** transpiler ke Java source atau langsung ke **JVM bytecode** (memanfaatkan garbage collector, JIT, ekosistem).
+* **Prinsip sintaks:** bersifat **imperatif-obyek**, kata kunci sederhana, fleksibel urutan klausa seperti kalimat Sunda tetapi deterministik untuk parser.
+* **Rule ergonomik:** mudah dibaca oleh penutur Sunda; tetap deterministik dan ambiguitas minimal.
+
+---
+
+# 2. Kata kunci (keyword) — bahasa Sunda + makna
+
+Berikut daftar kata kunci inti & padanan Java (kata kunci berbahasa Sunda ditulis tebal).
+
+* **paket** — `package`
+* **asupkeun** — `import`
+* **kelas** — `class`
+* **antarmuka** — `interface` (literal adaptasi)
+* **umum** — `public`
+* **pribadi** — `private`
+* **dilindungi** — `protected`
+* **statis** — `static`
+* **anyar** — `new`
+* **mun** — `if`
+* **sanes** — `else`
+* **sakumaha** — `switch`
+* **pikeun** — `for`
+* **samentawis** — `while`
+* **laksanakeun** — `do` (do-while)
+* **mikeun** — `return`
+* **bener** — `true`
+* **palsu** — `false`
+* **null** — `null` (tetap)
+* **coba** — `try`
+* **tangkep** — `catch`
+* **ahirna** — `finally`
+* **lempar** — `throw`
+* **turunan** — `extends`
+* **ngalarapkeun** — `implements`
+* **konstanta** — `final`
+* **jenis** — untuk mendefinisikan generic/parameterized type? (lihat bagian tipe)
+* **benang** — `thread` / concurrency primitive (keyword library-level)
+* **sinkron** — `synchronized`
+* **anotasi** — `@annotation` tetap asset (diterjemahkan)
+* **fungsi / fungsi\_statik** — `method` (`fungsi` untuk nama natural)
+* **tetep** — `const` (opsional)
+
+Catatan: kita menjaga beberapa identitas (null, anotasi `@`) agar kompatibel.
+
+---
+
+# 3. Sistem tipe & kata tipe dasar
+
+Tipe bawaan (nama Sunda) dan padanan Java:
+
+| SundaLang                                             | Java                   |
+| ----------------------------------------------------- | ---------------------- |
+| **bilangan**                                          | int                    |
+| **bilangan\_panjang**                                 | long                   |
+| **pecah**                                             | float                  |
+| **pecah\_gede**                                       | double                 |
+| **huruf**                                             | char                   |
+| **teks**                                              | String                 |
+| **bener\_salah**                                      | boolean                |
+| **arr<T>** atau **daptar<T>**                         | T\[] / List<T>         |
+| **peta\<K,V>**                                        | Map\<K,V>              |
+| **anyar** (tipe universal)                            | Object / generik `<T>` |
+| **void** tetap `void` atau **henteu\_aya** (opsional) |                        |
+
+* **Tipe generik:** sintaks `daptar<T>`, `peta<K,V>`, `kelas Box<T> { ... }`.
+* **Nullable vs Non-nullable:** default tipe reference **nullable**, dapat menandai `!` untuk non-null (opsional). Contoh `teks! nama;`.
+
+---
+
+# 4. Sintaks ringkas — contoh pola & aturan leksikal
+
+## 4.1 Leksikal (token)
+
+* Identifier: `[A-Za-z_][A-Za-z0-9_]*` (mendukung aksen Unicode untuk huruf Sunda jika diinginkan).
+* String: `"..."` dan `'...'` untuk char.
+* Number: decimal integer & floats.
+* Komentar: `//` baris tunggal; `/* ... */` blok multi-baris.
+* Case-sensitive.
+
+## 4.2 Struktur file
+
+* File dimulai dengan `paket` opsional, lalu `asupkeun` statements, lalu deklarasi kelas/antarmuka.
+
+```sunda
+paket toko.saragam;
+asupkeun java.util.List;
+```
+
+## 4.3 Deklarasi kelas & method (sintaks)
+
+```sunda
+umum kelas Murid {
+    pribadi teks nama;
+    umum bilangan umur;
+
+    umum Murid(teks nama, bilangan umur) {
+        ieu.nama = nama;
+        ieu.umur = umur;
+    }
+
+    umum teks salam() {
+        mikeun "Wilujeng sumping, " + ieu.nama;
+    }
+}
+```
+
+* `ieu` setara `this`.
+* Konstruktor diberi nama sama seperti kelas.
+
+## 4.4 Fungsi statis
+
+```sunda
+umum kelas Util {
+    umum statis bilangan tambah(bilangan a, bilangan b) {
+        mikeun a + b;
+    }
+}
+```
+
+## 4.5 Kontrol alur
+
+* If:
+
+```sunda
+mun (nilai > 0) {
+   // ...
+} sanes {
+   // ...
+}
+```
+
+* For:
+
+```sunda
+pikeun (bilangan i = 0; i < n; i = i + 1) {
+   // ...
+}
+```
+
+* For-each (koleksi):
+
+```sunda
+pikeun (teks item : daptarTeu) {
+   // ...
+}
+```
+
+* While/do:
+
+```sunda
+samentawis (kondisi) { ... }
+
+laksanakeun {
+  ...
+} samentawis (kondisi);
+```
+
+* Switch:
+
+```sunda
+sakumaha (x) {
+  kasus 1:
+    // ...
+    eureun;
+  standar:
+    // ...
+}
+```
+
+`eureun` = `break`.
+
+---
+
+# 5. Grammar (BNF / EBNF) ringkas
+
+Berikut EBNF inti (disederhanakan). Lengkap bisa dibuat untuk ANTLR.
+
+```
+program        ::= { packageDecl | importDecl | typeDecl } ;
+packageDecl    ::= 'paket' qualifiedName ';' ;
+importDecl     ::= 'asupkeun' qualifiedName (';' | '.*;') ;
+typeDecl       ::= classDecl | interfaceDecl ;
+
+classDecl      ::= modifiers 'kelas' Identifier [ typeParams ]
+                   [ 'turunan' Type ] [ 'ngalarapkeun' TypeList ]
+                   '{' { memberDecl } '}' ;
+
+memberDecl     ::= fieldDecl | methodDecl | constructorDecl ;
+
+methodDecl     ::= modifiers Type Identifier '(' paramList? ')' block ;
+constructorDecl ::= modifiers Identifier '(' paramList? ')' block ;
+fieldDecl      ::= modifiers Type Identifier [ '=' expression ] ';' ;
+
+modifiers      ::= { 'umum' | 'pribadi' | 'dilindungi' | 'statis' | 'konstanta' } ;
+Type           ::= Identifier [ '<' TypeList '>' ] | primitiveType ;
+TypeList       ::= Type { ',' Type } ;
+paramList      ::= param { ',' param } ;
+param          ::= Type Identifier ;
+block          ::= '{' { statement } '}' ;
+statement      ::= block | ifStmt | whileStmt | forStmt | tryStmt | returnStmt | exprStmt | ';' ;
+ifStmt         ::= 'mun' '(' expression ')' statement [ 'sanes' statement ] ;
+forStmt        ::= 'pikeun' '(' forInit ';' expression? ';' forUpdate ')' statement ;
+tryStmt        ::= 'coba' block { 'tangkep' '(' Type Identifier ')' block } [ 'ahirna' block ] ;
+```
+
+Grammar ini cukup untuk membangun parser (dengan ANTLR grammar yang di-generate dari EBNF).
+
+---
+
+# 6. Object-Oriented Programming (OOP)
+
+SundaLang mendukung:
+
+* **Kelas (class)**, **antarmuka (interface)**, **inheritance (turunan)**, **polymorphism**, **overloading**, **overriding**.
+* **Modifiers**: `umum`, `pribadi`, `dilindungi`, `statis`, `konstanta`.
+* **Constructors** dan **destructor**: destructor tidak ada (GC JVM).
+* **Access `ieu`** untuk `this`.
+* **super** tetap `super` atau sinonim `indung` (opsional).
+
+## 6.1 Interface & Abstract
+
+```sunda
+umum antarmuka Pembayar {
+    umum bilangan bayar();
+}
+```
+
+* Abstract class: `kelas abstrak` atau `kelas` + `konstanta`? Pilih `abstrak kelas`.
+
+## 6.2 Generics
+
+```sunda
+umum kelas Kotak<T> {
+    pribadi T isi;
+    umum Kotak(T isi) { ieu.isi = isi; }
+    umum T get() { mikeun ieu.isi; }
+}
+```
+
+---
+
+# 7. Exception & Error handling
+
+Kata kunci: `coba`, `tangkep`, `ahirna`, `lempar`.
+
+* **Melempar exception**
+
+```sunda
+lempar Anyar IllegalArgumentException("Nilai teu valid");
+```
+
+Padanan Java: `throw new IllegalArgumentException("...");`
+
+* **Menangkap**
+
+```sunda
+coba {
+    // ...
+} tangkep (Exception e) {
+    // handle
+} ahirna {
+    // cleanup
+}
+```
+
+* **Checked vs unchecked exceptions:** untuk integrasi JVM, SundaLang menggunakan model Java: exception subclassing `Throwable`. Compiler memeriksa checked exceptions saat transpile ke Java.
+
+---
+
+# 8. Koleksi & Array
+
+* Array: `T[]` juga didukung
+
+```sunda
+bilangan[] arr = anyar bilangan[10];
+```
+
+* Koleksi: `daptar<T>` adalah alias ke `java.util.List<T>`, `peta<K,V>` ke `java.util.Map<K,V>`.
+
+---
+
+# 9. Concurrency (sederhana)
+
+* Kata kunci library-level: `benang` untuk `Thread`.
+* `sinkron` untuk `synchronized` methods/blocks.
+
+Contoh menjalankan benang:
+
+```sunda
+umum kelas DemoBenang {
+    umum statis void main(teks[] args) {
+        benang t = anyar benang(() -> {
+            System.out.println("Jalan di benang");
+        });
+        t.start();
+    }
+}
+```
+
+Kita gunakan kelas Java `java.lang.Thread` & `Runnable` di bawah hood.
+
+---
+
+# 10. Contoh Program — perbandingan Java ↔ SundaLang
+
+## 10.1 Hello World
+
+**Java**
+
+```java
+public class Hello {
+    public static void main(String[] args) {
+        System.out.println("Hello, world!");
+    }
+}
+```
+
+**SundaLang**
+
+```sunda
+umum kelas Hello {
+    umum statis void main(teks[] args) {
+        System.out.println("Wilujeng Sumping, Dunya!");
+    }
+}
+```
+
+## 10.2 Kelas sederhana & method
+
+**Java**
+
+```java
+public class Person {
+    private String name;
+    public Person(String name) { this.name = name; }
+    public String greet() { return "Hi " + name; }
+}
+```
+
+**SundaLang**
+
+```sunda
+umum kelas Jalmi {
+    pribadi teks ngaran;
+    umum Jalmi(teks ngaran) { ieu.ngaran = ngaran; }
+    umum teks salam() { mikeun "Hai " + ieu.ngaran; }
+}
+```
+
+## 10.3 Inheritance & Polymorphism
+
+**Java**
+
+```java
+public class Animal { public void suara(){ System.out.println("..."); } }
+public class Dog extends Animal { public void suara(){ System.out.println("Guk"); } }
+```
+
+**SundaLang**
+
+```sunda
+umum kelas Sato {
+    umum void sora() { System.out.println("..."); }
+}
+umum kelas Anjing turunan Sato {
+    umum void sora() { System.out.println("Guk"); }
+}
+```
+
+## 10.4 Exception handling
+
+**SundaLang**
+
+```sunda
+umum kelas Demo {
+    umum statis void main(teks[] args) {
+        coba {
+            lempar Anyar RuntimeException("Aya kasalahan");
+        } tangkep (RuntimeException e) {
+            System.out.println("Karek kasalahan: " + e.getMessage());
+        } ahirna {
+            System.out.println("Selesai.");
+        }
+    }
+}
+```
+
+## 10.5 Generic & Collection
+
+**SundaLang**
+
+```sunda
+umum kelas Kotak<T> {
+    pribadi T isi;
+    umum Kotak(T isi) { ieu.isi = isi; }
+    umum T buka() { mikeun ieu.isi; }
+}
+
+umum kelas Demo {
+    umum statis void main(teks[] args) {
+        daptar<teks> list = anyar java.util.ArrayList<>();
+        list.add("Seragam A");
+        pikeun (teks s : list) {
+            System.out.println(s);
+        }
+    }
+}
+```
+
+## 10.6 Program kompleks: Sorting (merge sort)
+
+**SundaLang (implementasi merge sort pada array bilangan):**
+
+```sunda
+umum kelas MergeSort {
+    umum statis void merge(bilangan[] arr, bilangan l, bilangan m, bilangan r) {
+        bilangan n1 = m - l + 1;
+        bilangan n2 = r - m;
+        bilangan[] L = anyar bilangan[n1];
+        bilangan[] R = anyar bilangan[n2];
+        pikeun (bilangan i = 0; i < n1; i = i + 1) L[i] = arr[l + i];
+        pikeun (bilangan j = 0; j < n2; j = j + 1) R[j] = arr[m + 1 + j];
+        bilangan i = 0, j = 0, k = l;
+        samentawis (i < n1 && j < n2) {
+            mun (L[i] <= R[j]) {
+                arr[k] = L[i]; i = i + 1;
+            } sanes {
+                arr[k] = R[j]; j = j + 1;
+            }
+            k = k + 1;
+        }
+        samentawis (i < n1) { arr[k] = L[i]; i = i + 1; k = k + 1; }
+        samentawis (j < n2) { arr[k] = R[j]; j = j + 1; k = k + 1; }
+    }
+
+    umum statis void mergeSort(bilangan[] arr, bilangan l, bilangan r) {
+        mun (l < r) {
+            bilangan m = (l + r) / 2;
+            mergeSort(arr, l, m);
+            mergeSort(arr, m+1, r);
+            merge(arr, l, m, r);
+        }
+    }
+}
+```
+
+---
+
+# 11. Arsitektur compiler / interpreter (level teknis)
+
+Terdapat dua jalur implementasi nyata:
+
+### Opsi A — **Transpile → Java source → javac → JVM**
+
+* **Keuntungan:** cepat dikembangkan; memanfaatkan ekosistem Java (library, GC, JVM); mempermudah debugging karena error Java.
+* **Alur:**
+
+  1. **Lexer** (tokenizer) — memecah kode SundaLang menjadi token.
+  2. **Parser** (ANTLR/JavaCC) — parse ke AST menggunakan grammar EBNF.
+  3. **Semantic Analyzer** — type checking, resolve generics, symbol table, akses modifier rules.
+  4. **IR / Transpilation** — menghasilkan Java source code (preserve location mapping untuk error).
+  5. **Invoke `javac`** untuk compile ke bytecode `.class`.
+  6. Jalankan di JVM.
+
+### Opsi B — **Frontend → Bytecode Direct (ASM / ByteBuddy / BCEL)**
+
+* **Keuntungan:** hasil lebih idiomatik JVM, lebih fleksibel (runtime interop lebih baik).
+* **Alur:**
+
+  1. Lexer → Parser → AST
+  2. Semantic checks → IR
+  3. Codegen ke JVM bytecode menggunakan ASM atau BCEL.
+  4. Packaging `.jar`.
+
+### Frontend detail:
+
+* **Lexer**: dukung Unicode, komentar, string escapes, token position mapping.
+* **Parser**: gunakan ANTLR grammar (generate parser in Java) → menghasilkan AST nodes.
+* **Semantic analyzer**: scope resolution (paket, kelas, method), type inference minimal, overload resolution.
+* **Typechecker**: strict typing; generics erased -> map to Java generics or bytecode generics.
+* **Runtime support library**: `sundalang.runtime` berisi mapping `ieu`, `benang`, dan utilitas lain (collections alias).
+* **Standard Library**: `sundalang.std` akan membungkus `java.*` API dengan nama Sunda-friendly.
+
+---
+
+# 12. Interoperabilitas dengan Java
+
+* SundaLang -> JVM sehingga bisa `asupkeun java.util.*` langsung.
+* Semua kelas SundaLang bisa `extends java.lang.Object` default.
+* Anotasi Java tetap kompatibel.
+* Memetakan tipe primitif SundaLang ke tipe Java primitif.
+
+---
+
+# 13. Error reporting & diagnostics
+
+* Compiler harus menyimpan **sumber-mapping** (line, column) untuk menerjemahkan error ke kode SundaLang (bukan Java).
+* Jenis error:
+
+  * Lexical error: illegal char, unterminated string.
+  * Syntax error: unexpected token (parser).
+  * Semantic error: tipe mismatch, method not found, visibility violation.
+  * Runtime exceptions: ditangani oleh JVM dengan pesan ditranslasi.
+* Saran: gunakan engine diagnostics seperti **Language Server Protocol (LSP)** untuk IDE support (VSCode).
+
+---
+
+# 14. Roadmap Implementasi (realistis & terukur)
+
+Tahapan implementasi selama 18–24 bulan (tim kecil 2–4 orang / kontributor open-source):
+
+## Fase 0 — Persiapan (1 bulan)
+
+* Kumpulkan kosakata & keputusan istilah (finalisasi kata kunci).
+* Rancang EBNF grammar awal.
+* Setup repo GitHub + CI.
+
+## Fase 1 — Proof-of-Concept Transpiler (3–4 bulan)
+
+* Implementasi Lexer & Parser dengan **ANTLR**.
+* AST + simple semantic checks.
+* Transpiler -> Java source (mapping 1:1).
+* Test: HelloWorld, kelas sederhana, kontrol flow.
+* CI: run `javac` compile artifacts.
+* Deliverable: `sunda2java` minimal.
+
+## Fase 2 — Standard Library & Interop (2–3 bulan)
+
+* Buat `sundalang.std` wrappers (I/O, collections, concurrency).
+* Dokumentasi dasar.
+* Sekumpulan contoh proyek.
+
+## Fase 3 — Compiler to Bytecode (6 bulan)
+
+* Implement IR & codegen ke JVM bytecode (ASM).
+* Optimize: method inlining, generics erasure handling.
+* Packaging `.jar`.
+* Deliverable: sundalang compiler (native to JVM).
+
+## Fase 4 — Tooling & IDE (3 bulan)
+
+* LSP server (diagnostics, autocomplete).
+* VSCode extension.
+* Debugger integration (source mapping).
+
+## Fase 5 — Stabilitas, Testing & Ekosistem (6 bulan+)
+
+* Unit test, integration test, fuzzing.
+* CI build release, cross-platform.
+* Dokumentasi lengkap (tutorial, reference).
+* Komunitas & lokalisasi (materi belajar bahasa Sunda).
+
+---
+
+# 15. Praktik implementasi & keputusan engineering
+
+* **Gunakan ANTLR** untuk parser (grammar EBNF → ANTLR grammar).
+* **Transpile awal** mempercepat adopsi.
+* **Target JVM** untuk fitur parity (GC, threading, library).
+* **Unit test** untuk setiap fase (AST tests, type system tests, runtime).
+* **Mapping kata kunci** tersimpan di table sehingga mudah ganti/extend (localization feature).
+
+---
+
+# 16. Contoh lengkap (file contoh) — hello + class + generik + exception
+
+### File: `paket contoh.hello;`
+
+```sunda
+paket contoh.hello;
+asupkeun java.util.ArrayList;
+
+umum kelas Hello {
+    umum statis void main(teks[] args) {
+        System.out.println("Wilujeng Sumping kana SundaLang!");
+        daptar<teks> names = anyar java.util.ArrayList<>();
+        names.add("Asep"); names.add("Siti");
+        pikeun (teks n : names) {
+            System.out.println("Halo " + n);
+        }
+    }
+}
+```
+
+### File: `paket toko.seragam;`
+
+```sunda
+paket toko.seragam;
+asupkeun java.util.List;
+
+umum kelas Produk {
+    pribadi teks kode;
+    umum bilangan harga;
+
+    umum Produk(teks kode, bilangan harga) {
+        ieu.kode = kode; ieu.harga = harga;
+    }
+
+    umum teks toString() {
+        mikeun kode + " : " + harga;
+    }
+}
+
+umum kelas Inventory {
+    pribadi daptar<Produk> daftar = anyar java.util.ArrayList<>();
+
+    umum void tambah(Produk p) { ieu.daftar.add(p); }
+
+    umum statis void main(teks[] args) {
+        Inventory inv = anyar Inventory();
+        inv.tambah(anyar Produk("S01", 50000));
+        pikeun (Produk p : inv.daftar) {
+            System.out.println(p.toString());
+        }
+    }
+}
+```
+
+---
+
+# 17. Lokalization & kosakata
+
+* Bangun glosarium: `umum` ↔ `public`, `pribadi` ↔ `private`, dsb.
+* Sediakan **mode bilingual**: developer bisa menulis campuran Sunda + Java identifiers.
+* Dokumentasi bilingual (Sunda + English).
+
+---
+
+# 18. Governance & lisensi
+
+* Rilis awal open-source (Apache-2.0 atau MIT) untuk menarik kontributor.
+* Dokumen kontribusi, kode etik, guideline naming.
+
+---
+
+# 19. Risiko & mitigasi
+
+* **Ambiguitas linguistik:** gunakan grammar formal, hindari kata kunci ambiguitas.
+* **Adopsi rendah:** mitigasi lewat tooling (VSCode extension), tutorial.
+* **Kompatibilitas library:** jadikan interoperabilitas Java prioritas.
+
+---
+
+# 20. Penutup — ringkasan & next step praktis
+
+* **Ringkasan:** SundaLang adalah bahasa OOP berbahasa Sunda dengan fitur setara Java (kelas, inheritance, generics, exception, concurrency), dirancang untuk dikompilasi ke JVM (transpiler → Java → javac atau bytecode langsung).
+* **Next step praktis (week 0–1):**
+
+  1. Finalisasi daftar kata kunci (kami sudah draft).
+  2. Buat ANTLR grammar minimal (HelloWorld).
+  3. Implementasi transpiler sederhana (SundaLang → Java).
+  4. Release PoC di GitHub & buat docs singkat dalam bahasa Sunda.
+
+---
+
+Jika kamu ingin, saya bisa:
+
+* Membuat **ANTLR grammar** lengkap awal (file `.g4`) dari EBNF yang di atas.
+* Menulis **transpiler PoC** (Java) yang mengonversi HelloWorld SundaLang → Java.
+* Membuat **template standar library** (`sundalang.std`) untuk I/O & koleksi.
+* Menyusun **modul pembelajaran** (contoh: kursus 6 minggu) untuk komunitas Sunda.
+
+Mau mulai dari ANTLR grammar PoC atau contoh transpiler? Saya akan susun file `.g4` dan contoh kodenya.

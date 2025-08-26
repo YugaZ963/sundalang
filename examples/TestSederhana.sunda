@@ -1,0 +1,18 @@
+// Program contoh sederhana
+paket contoh.test;
+
+umum kelas TestSederhana {
+    umum statis void main(teks[] args) {
+        teks pesan = "Halo ti SundaLang!";
+        bilangan angka = 42;
+        
+        System.out.println(pesan);
+        System.out.println("Angka: " + angka);
+        
+        mun (angka > 0) {
+            System.out.println("Angka positif");
+        } sanes {
+            System.out.println("Angka negatif atawa nol");
+        }
+    }
+}

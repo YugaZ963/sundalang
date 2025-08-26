@@ -1,0 +1,288 @@
+paket belajar.sunda;
+
+// Program latihan advanced SundaLang
+// Mencakup: exception handling, array, collections, file operations
+
+lebetkeun java.util.*;
+lebetkeun java.io.*;
+
+// Class untuk operasi matematika dengan exception handling
+kelas KalkulatorAdvanced {
+    // Method pembagian dengan exception handling
+    umum statis desimal bagi(desimal a, desimal b) throws ArithmeticException {
+        upami (b == 0) {
+            throw anyar ArithmeticException("Error: Pembagian dengan nol tidak diperbolehkan!");
+        }
+        balik a / b;
+    }
+    
+    // Method akar kuadrat dengan validation
+    umum statis ganda akarKuadrat(ganda angka) throws IllegalArgumentException {
+        upami (angka < 0) {
+            throw anyar IllegalArgumentException("Error: Tidak bisa menghitung akar dari bilangan negatif!");
+        }
+        balik Math.sqrt(angka);
+    }
+    
+    // Method faktorial dengan recursion dan exception
+    umum statis gedé faktorial(wilangan n) throws IllegalArgumentException {
+        upami (n < 0) {
+            throw anyar IllegalArgumentException("Error: Faktorial tidak bisa dihitung untuk bilangan negatif!");
+        }
+        upami (n > 20) {
+            throw anyar IllegalArgumentException("Error: Faktorial terlalu besar! Maksimal 20.");
+        }
+        upami (n <= 1) {
+            balik 1;
+        }
+        balik n * faktorial(n - 1);
+    }
+}
+
+// Class untuk mengelola daftar nilai mahasiswa
+kelas DaftarNilai {
+    pribadi daptar<desimal> daftarNilai;
+    pribadi teks namaMataKuliah;
+    
+    umum DaftarNilai(teks namaMataKuliah) {
+        ieu.namaMataKuliah = namaMataKuliah;
+        ieu.daftarNilai = anyar ArrayList<>();
+    }
+    
+    // Tambah nilai dengan validasi
+    umum void tambahNilai(desimal nilai) throws IllegalArgumentException {
+        upami (nilai < 0 atawa nilai > 100) {
+            throw anyar IllegalArgumentException("Error: Nilai harus antara 0-100!");
+        }
+        daftarNilai.add(nilai);
+        System.out.println("Nilai " + nilai + " berhasil ditambahkan.");
+    }
+    
+    // Hitung rata-rata
+    umum desimal hitungRataRata() throws IllegalStateException {
+        upami (daftarNilai.isEmpty()) {
+            throw anyar IllegalStateException("Error: Belum ada nilai yang dimasukkan!");
+        }
+        
+        desimal total = 0;
+        pikeun (desimal nilai : daftarNilai) {
+            total += nilai;
+        }
+        balik total / daftarNilai.size();
+    }
+    
+    // Cari nilai tertinggi
+    umum desimal nilaiTertinggi() throws IllegalStateException {
+        upami (daftarNilai.isEmpty()) {
+            throw anyar IllegalStateException("Error: Belum ada nilai yang dimasukkan!");
+        }
+        
+        desimal max = daftarNilai.get(0);
+        pikeun (desimal nilai : daftarNilai) {
+            upami (nilai > max) {
+                max = nilai;
+            }
+        }
+        balik max;
+    }
+    
+    // Cari nilai terendah
+    umum desimal nilaiTerendah() throws IllegalStateException {
+        upami (daftarNilai.isEmpty()) {
+            throw anyar IllegalStateException("Error: Belum ada nilai yang dimasukkan!");
+        }
+        
+        desimal min = daftarNilai.get(0);
+        pikeun (desimal nilai : daftarNilai) {
+            upami (nilai < min) {
+                min = nilai;
+            }
+        }
+        balik min;
+    }
+    
+    // Tampilkan statistik
+    umum void tampilkanStatistik() {
+        coba {
+            System.out.println("\n=== STATISTIK " + namaMataKuliah.toUpperCase() + " ===");
+            System.out.println("Jumlah mahasiswa: " + daftarNilai.size());
+            System.out.println("Rata-rata: " + String.format("%.2f", hitungRataRata()));
+            System.out.println("Nilai tertinggi: " + nilaiTertinggi());
+            System.out.println("Nilai terendah: " + nilaiTerendah());
+            
+            // Tampilkan semua nilai
+            System.out.println("Daftar nilai: " + daftarNilai);
+            
+        } tangkep (IllegalStateException e) {
+            System.out.println(e.getMessage());
+        }
+    }
+}
+
+// Class untuk operasi array
+kelas OperasiArray {
+    // Method untuk mencari elemen dalam array
+    umum statis wilangan cariElemen(wilangan[] array, wilangan target) {
+        pikeun (wilangan i = 0; i < array.length; i++) {
+            upami (array[i] == target) {
+                balik i;  // Return index
+            }
+        }
+        balik -1;  // Tidak ditemukan
+    }
+    
+    // Method untuk mengurutkan array (bubble sort)
+    umum statis void urutkanArray(wilangan[] array) {
+        wilangan n = array.length;
+        pikeun (wilangan i = 0; i < n - 1; i++) {
+            pikeun (wilangan j = 0; j < n - i - 1; j++) {
+                upami (array[j] > array[j + 1]) {
+                    // Tukar elemen
+                    wilangan temp = array[j];
+                    array[j] = array[j + 1];
+                    array[j + 1] = temp;
+                }
+            }
+        }
+    }
+    
+    // Method untuk menampilkan array
+    umum statis void tampilkanArray(wilangan[] array, teks judul) {
+        System.out.print(judul + ": [");
+        pikeun (wilangan i = 0; i < array.length; i++) {
+            System.out.print(array[i]);
+            upami (i < array.length - 1) {
+                System.out.print(", ");
+            }
+        }
+        System.out.println("]");
+    }
+}
+
+// Class utama
+umum kelas LatihanAdvanced {
+    umum statis void utama(teks[] args) {
+        System.out.println("=== LATIHAN ADVANCED SUNDALANG ===");
+        System.out.println();
+        
+        // 1. Exception Handling dengan Kalkulator
+        System.out.println("1. EXCEPTION HANDLING - KALKULATOR");
+        demoKalkulator();
+        
+        // 2. Collections dan Exception Handling
+        System.out.println("\n2. COLLECTIONS - DAFTAR NILAI MAHASISWA");
+        demoDaftarNilai();
+        
+        // 3. Array Operations
+        System.out.println("\n3. OPERASI ARRAY");
+        demoOperasiArray();
+        
+        // 4. Multiple Exception Handling
+        System.out.println("\n4. MULTIPLE EXCEPTION HANDLING");
+        demoMultipleException();
+    }
+    
+    // Demo kalkulator dengan exception handling
+    umum statis void demoKalkulator() {
+        // Test pembagian
+        coba {
+            desimal hasil1 = KalkulatorAdvanced.bagi(10.0f, 2.0f);
+            System.out.println("10 / 2 = " + hasil1);
+            
+            desimal hasil2 = KalkulatorAdvanced.bagi(10.0f, 0.0f);  // Error!
+            System.out.println("10 / 0 = " + hasil2);
+        } tangkep (ArithmeticException e) {
+            System.out.println("Caught: " + e.getMessage());
+        }
+        
+        // Test akar kuadrat
+        coba {
+            ganda akar1 = KalkulatorAdvanced.akarKuadrat(16.0);
+            System.out.println("√16 = " + akar1);
+            
+            ganda akar2 = KalkulatorAdvanced.akarKuadrat(-4.0);  // Error!
+            System.out.println("√(-4) = " + akar2);
+        } tangkep (IllegalArgumentException e) {
+            System.out.println("Caught: " + e.getMessage());
+        }
+        
+        // Test faktorial
+        coba {
+            gedé fact1 = KalkulatorAdvanced.faktorial(5);
+            System.out.println("5! = " + fact1);
+            
+            gedé fact2 = KalkulatorAdvanced.faktorial(-3);  // Error!
+            System.out.println("(-3)! = " + fact2);
+        } tangkep (IllegalArgumentException e) {
+            System.out.println("Caught: " + e.getMessage());
+        }
+    }
+    
+    // Demo daftar nilai dengan collections
+    umum statis void demoDaftarNilai() {
+        DaftarNilai nilaiMatematika = anyar DaftarNilai("Matematika");
+        
+        // Tambah nilai dengan exception handling
+        coba {
+            nilaiMatematika.tambahNilai(85.5f);
+            nilaiMatematika.tambahNilai(92.0f);
+            nilaiMatematika.tambahNilai(78.5f);
+            nilaiMatematika.tambahNilai(88.0f);
+            nilaiMatematika.tambahNilai(95.5f);
+            
+            // Coba tambah nilai invalid
+            nilaiMatematika.tambahNilai(105.0f);  // Error!
+        } tangkep (IllegalArgumentException e) {
+            System.out.println("Caught: " + e.getMessage());
+        }
+        
+        // Tampilkan statistik
+        nilaiMatematika.tampilkanStatistik();
+    }
+    
+    // Demo operasi array
+    umum statis void demoOperasiArray() {
+        // Buat array
+        wilangan[] angka = {64, 34, 25, 12, 22, 11, 90, 5};
+        
+        // Tampilkan array asli
+        OperasiArray.tampilkanArray(angka, "Array asli");
+        
+        // Cari elemen
+        wilangan target = 25;
+        wilangan index = OperasiArray.cariElemen(angka, target);
+        upami (index != -1) {
+            System.out.println("Elemen " + target + " ditemukan di index " + index);
+        } tapi {
+            System.out.println("Elemen " + target + " tidak ditemukan");
+        }
+        
+        // Urutkan array
+        OperasiArray.urutkanArray(angka);
+        OperasiArray.tampilkanArray(angka, "Array setelah diurutkan");
+    }
+    
+    // Demo multiple exception handling
+    umum statis void demoMultipleException() {
+        wilangan[] array = {1, 2, 3, 4, 5};
+        teks teksKosong = kosong;
+        
+        coba {
+            // Multiple operations yang bisa error
+            System.out.println("Akses array index 10: " + array[10]);  // ArrayIndexOutOfBoundsException
+            System.out.println("Panjang teks kosong: " + teksKosong.length());  // NullPointerException
+            wilangan hasil = 10 / 0;  // ArithmeticException
+            
+        } tangkep (ArrayIndexOutOfBoundsException e) {
+            System.out.println("Array Error: Index di luar batas array!");
+        } tangkep (NullPointerException e) {
+            System.out.println("Null Error: Objek null tidak bisa diakses!");
+        } tangkep (ArithmeticException e) {
+            System.out.println("Math Error: " + e.getMessage());
+        } tangkep (Exception e) {
+            System.out.println("General Error: " + e.getMessage());
+        } tungtungna {
+            System.out.println("Blok finally: Selalu dijalankan!");
+        }
+    }
+}

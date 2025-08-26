@@ -1,0 +1,43 @@
+// File: contoh_sederhana.sunda
+// Contoh program SundaLang sederhana
+paket belajar.sunda;
+
+umum kelas ContohSederhana {
+    umum statis void utama(teks[] args) {
+        System.out.println("=== Wilujeng Sumping ka SundaLang ===");
+        System.out.println("Ieu program munggaran abdi!");
+        
+        // Variabel dasar
+        teks ngaran = "Budi Santoso";
+        wilangan umur = 20;
+        desimal tinggi = 165.5f;
+        leres_lepat mahasiswa = leres;
+        
+        // Tampilkeun informasi
+        System.out.println("\n=== Informasi Pribadi ===");
+        System.out.println("Ngaran: " + ngaran);
+        System.out.println("Umur: " + umur + " taun");
+        System.out.println("Tinggi: " + tinggi + " cm");
+        System.out.println("Mahasiswa: " + mahasiswa);
+        
+        // Cek umur
+        upami (umur >= 17) {
+            System.out.println("Status: Geus dewasa");
+        } tapi {
+            System.out.println("Status: Can budak");
+        }
+        
+        // Loop sederhana
+        System.out.println("\n=== Hitung ti 1 nepi ka 5 ===");
+        pikeun (wilangan i = 1; i <= 5; i++) {
+            System.out.println("Angka: " + i);
+        }
+        
+        // Coba operator logika
+        upami (mahasiswa jeung umur >= 18) {
+            System.out.println("\nBisa milih dina Pemilu!");
+        }
+        
+        System.out.println("\nProgram réngsé. Hatur nuhun!");
+    }
+}

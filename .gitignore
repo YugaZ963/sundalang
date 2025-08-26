@@ -1,0 +1,42 @@
+# Compiled Java files
+*.class
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Build directories
+build/
+dist/
+*.egg-info/
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.temp
+
+# Log files
+*.log
+
+# Java compiled output in belajar/sunda/
+belajar/sunda/*.class
+
+# Output directory
+output/
+
+# Test files
+test_*.py
+
+# Trae AI specific
+.trae/

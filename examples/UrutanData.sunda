@@ -1,0 +1,253 @@
+// Contoh implementasi algoritma sorting dalam SundaLang
+// File: UrutanData.sunda
+
+paket contoh.algoritma;
+
+asupkeun java.util.Arrays;
+asupkeun java.util.Random;
+
+// Kelas untuk berbagai algoritma pengurutan
+umum kelas UrutanData {
+    
+    // Bubble Sort - Algoritma sederhana
+    umum statis void gelembungSort(bilangan[] arr) {
+        bilangan n = arr.length;
+        
+        pikeun (bilangan i = 0; i < n - 1; i++) {
+            pikeun (bilangan j = 0; j < n - i - 1; j++) {
+                mun (arr[j] > arr[j + 1]) {
+                    // Tukar posisi
+                    bilangan temp = arr[j];
+                    arr[j] = arr[j + 1];
+                    arr[j + 1] = temp;
+                }
+            }
+        }
+    }
+    
+    // Selection Sort
+    umum statis void pilihSort(bilangan[] arr) {
+        bilangan n = arr.length;
+        
+        pikeun (bilangan i = 0; i < n - 1; i++) {
+            bilangan minIdx = i;
+            
+            pikeun (bilangan j = i + 1; j < n; j++) {
+                mun (arr[j] < arr[minIdx]) {
+                    minIdx = j;
+                }
+            }
+            
+            // Tukar elemen minimum dengan elemen pertama
+            bilangan temp = arr[minIdx];
+            arr[minIdx] = arr[i];
+            arr[i] = temp;
+        }
+    }
+    
+    // Insertion Sort
+    umum statis void sisipSort(bilangan[] arr) {
+        bilangan n = arr.length;
+        
+        pikeun (bilangan i = 1; i < n; i++) {
+            bilangan kunci = arr[i];
+            bilangan j = i - 1;
+            
+            samentawis (j >= 0 && arr[j] > kunci) {
+                arr[j + 1] = arr[j];
+                j = j - 1;
+            }
+            arr[j + 1] = kunci;
+        }
+    }
+    
+    // Merge Sort - Algoritma divide and conquer
+    umum statis void gabungSort(bilangan[] arr, bilangan kiri, bilangan kanan) {
+        mun (kiri < kanan) {
+            bilangan tengah = (kiri + kanan) / 2;
+            
+            // Rekursi untuk bagian kiri dan kanan
+            gabungSort(arr, kiri, tengah);
+            gabungSort(arr, tengah + 1, kanan);
+            
+            // Gabungkan hasil
+            gabung(arr, kiri, tengah, kanan);
+        }
+    }
+    
+    // Helper method untuk merge sort
+    pribadi statis void gabung(bilangan[] arr, bilangan kiri, bilangan tengah, bilangan kanan) {
+        bilangan n1 = tengah - kiri + 1;
+        bilangan n2 = kanan - tengah;
+        
+        // Array sementara
+        bilangan[] L = anyar bilangan[n1];
+        bilangan[] R = anyar bilangan[n2];
+        
+        // Salin data ke array sementara
+        pikeun (bilangan i = 0; i < n1; i++) {
+            L[i] = arr[kiri + i];
+        }
+        pikeun (bilangan j = 0; j < n2; j++) {
+            R[j] = arr[tengah + 1 + j];
+        }
+        
+        // Gabungkan array sementara kembali ke arr[]
+        bilangan i = 0, j = 0, k = kiri;
+        
+        samentawis (i < n1 && j < n2) {
+            mun (L[i] <= R[j]) {
+                arr[k] = L[i];
+                i++;
+            } sanes {
+                arr[k] = R[j];
+                j++;
+            }
+            k++;
+        }
+        
+        // Salin sisa elemen L[]
+        samentawis (i < n1) {
+            arr[k] = L[i];
+            i++;
+            k++;
+        }
+        
+        // Salin sisa elemen R[]
+        samentawis (j < n2) {
+            arr[k] = R[j];
+            j++;
+            k++;
+        }
+    }
+    
+    // Quick Sort
+    umum statis void gancangSort(bilangan[] arr, bilangan rendah, bilangan tinggi) {
+        mun (rendah < tinggi) {
+            bilangan pi = partisi(arr, rendah, tinggi);
+            
+            // Rekursi untuk elemen sebelum dan sesudah partisi
+            gancangSort(arr, rendah, pi - 1);
+            gancangSort(arr, pi + 1, tinggi);
+        }
+    }
+    
+    // Helper method untuk quick sort
+    pribadi statis bilangan partisi(bilangan[] arr, bilangan rendah, bilangan tinggi) {
+        bilangan pivot = arr[tinggi];  // Pilih elemen terakhir sebagai pivot
+        bilangan i = (rendah - 1);     // Index elemen yang lebih kecil
+        
+        pikeun (bilangan j = rendah; j < tinggi; j++) {
+            mun (arr[j] < pivot) {
+                i++;
+                
+                // Tukar arr[i] dan arr[j]
+                bilangan temp = arr[i];
+                arr[i] = arr[j];
+                arr[j] = temp;
+            }
+        }
+        
+        // Tukar arr[i+1] dan arr[tinggi] (atau pivot)
+        bilangan temp = arr[i + 1];
+        arr[i + 1] = arr[tinggi];
+        arr[tinggi] = temp;
+        
+        mikeun i + 1;
+    }
+    
+    // Method untuk menampilkan array
+    umum statis void tampilkanArray(bilangan[] arr, teks judul) {
+        System.out.println(judul + ": " + Arrays.toString(arr));
+    }
+    
+    // Method untuk menyalin array
+    umum statis bilangan[] salinArray(bilangan[] asli) {
+        bilangan[] salinan = anyar bilangan[asli.length];
+        pikeun (bilangan i = 0; i < asli.length; i++) {
+            salinan[i] = asli[i];
+        }
+        mikeun salinan;
+    }
+    
+    // Method untuk mengukur waktu eksekusi
+    umum statis panjang ukurWaktu(Runnable algoritma) {
+        panjang mulai = System.currentTimeMillis();
+        algoritma.run();
+        panjang selesai = System.currentTimeMillis();
+        mikeun selesai - mulai;
+    }
+    
+    // Method utama untuk demo
+    umum statis void main(teks[] args) {
+        System.out.println("=== Demo Algoritma Pengurutan Data ===");
+        System.out.println("Ngagunakeun SundaLang\n");
+        
+        // Buat array acak
+        bilangan ukuran = 10;
+        bilangan[] dataAsli = anyar bilangan[ukuran];
+        Random random = anyar Random();
+        
+        pikeun (bilangan i = 0; i < ukuran; i++) {
+            dataAsli[i] = random.nextInt(100);
+        }
+        
+        tampilkanArray(dataAsli, "Data Asli");
+        System.out.println();
+        
+        // Test Bubble Sort
+        bilangan[] data1 = salinArray(dataAsli);
+        System.out.println("1. Gelembung Sort (Bubble Sort):");
+        gelembungSort(data1);
+        tampilkanArray(data1, "Hasil");
+        System.out.println();
+        
+        // Test Selection Sort
+        bilangan[] data2 = salinArray(dataAsli);
+        System.out.println("2. Pilih Sort (Selection Sort):");
+        pilihSort(data2);
+        tampilkanArray(data2, "Hasil");
+        System.out.println();
+        
+        // Test Insertion Sort
+        bilangan[] data3 = salinArray(dataAsli);
+        System.out.println("3. Sisip Sort (Insertion Sort):");
+        sisipSort(data3);
+        tampilkanArray(data3, "Hasil");
+        System.out.println();
+        
+        // Test Merge Sort
+        bilangan[] data4 = salinArray(dataAsli);
+        System.out.println("4. Gabung Sort (Merge Sort):");
+        gabungSort(data4, 0, data4.length - 1);
+        tampilkanArray(data4, "Hasil");
+        System.out.println();
+        
+        // Test Quick Sort
+        bilangan[] data5 = salinArray(dataAsli);
+        System.out.println("5. Gancang Sort (Quick Sort):");
+        gancangSort(data5, 0, data5.length - 1);
+        tampilkanArray(data5, "Hasil");
+        System.out.println();
+        
+        // Verifikasi semua hasil sama
+        System.out.println("=== Verifikasi Hasil ===");
+        bener_salah semuaSama = bener;
+        
+        pikeun (bilangan i = 0; i < ukuran; i++) {
+            mun (data1[i] != data2[i] || data2[i] != data3[i] || 
+                data3[i] != data4[i] || data4[i] != data5[i]) {
+                semuaSama = palsu;
+                eureun;
+            }
+        }
+        
+        mun (semuaSama) {
+            System.out.println("✓ Sadaya algoritma ngahasilkeun hasil anu sarua!");
+        } sanes {
+            System.out.println("✗ Aya bédana dina hasil algoritma!");
+        }
+        
+        System.out.println("\nProgram réngsé. Hatur nuhun!");
+    }
+}

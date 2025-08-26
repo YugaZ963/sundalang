@@ -1,0 +1,50 @@
+// File: kalkulator.sunda
+// Program kalkulator sederhana dalam SundaLang
+paket belajar.sunda;
+
+umum kelas Kalkulator {
+    umum statis void utama(teks[] args) {
+        System.out.println("=== KALKULATOR SUNDALANG ===");
+        System.out.println("Program kalkulator sederhana");
+        System.out.println();
+        
+        // Variabel pikeun operasi matematika
+        desimal angka1 = 15.5f;
+        desimal angka2 = 4.2f;
+        
+        System.out.println("Angka kahiji: " + angka1);
+        System.out.println("Angka kadua: " + angka2);
+        System.out.println();
+        
+        // Operasi matematika
+        desimal tambah = angka1 + angka2;
+        desimal kurang = angka1 - angka2;
+        desimal kali = angka1 * angka2;
+        desimal bagi = angka1 / angka2;
+        
+        System.out.println("=== HASIL OPERASI ===");
+        System.out.println("Tambah (+): " + angka1 + " + " + angka2 + " = " + tambah);
+        System.out.println("Kurang (-): " + angka1 + " - " + angka2 + " = " + kurang);
+        System.out.println("Kali   (*): " + angka1 + " * " + angka2 + " = " + kali);
+        System.out.println("Bagi   (/): " + angka1 + " / " + angka2 + " = " + bagi);
+        System.out.println();
+        
+        // Cek hasil
+        upami (tambah > 20) {
+            System.out.println("Hasil tambah leuwih ti 20!");
+        } tapi {
+            System.out.println("Hasil tambah kurang ti atawa sarua jeung 20.");
+        }
+        
+        // Loop pikeun tabel perkalian
+        System.out.println();
+        System.out.println("=== TABEL PERKALIAN 3 ===");
+        pikeun (wilangan i = 1; i <= 5; i++) {
+            wilangan hasil = 3 * i;
+            System.out.println("3 x " + i + " = " + hasil);
+        }
+        
+        System.out.println();
+        System.out.println("Kalkulator réngsé. Hatur nuhun!");
+    }
+}

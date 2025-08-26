@@ -1,0 +1,18 @@
+// Contoh program Hello World dalam SundaLang
+// File: Hello.sunda
+
+paket contoh.hello;
+
+umum kelas Hello {
+    umum statis void main(teks[] args) {
+        System.out.println("Wilujeng Sumping ka SundaLang!");
+        System.out.println("Selamat datang di bahasa pemrograman Sunda!");
+        
+        // Contoh variabel
+        teks salam = "Kumaha damang?";
+        bilangan angka = 2024;
+        
+        System.out.println(salam);
+        System.out.println("Taun: " + angka);
+    }
+}

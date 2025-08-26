@@ -1,0 +1,201 @@
+paket belajar.sunda;
+
+// Program latihan OOP (Object-Oriented Programming)
+// Mencakup: class, object, inheritance, encapsulation
+
+// Class dasar: Kendaraan
+kelas Kendaraan {
+    dilindungi teks merk;
+    dilindungi teks model;
+    dilindungi wilangan tahun;
+    dilindungi desimal kecepatan;
+    
+    // Constructor
+    umum Kendaraan(teks merk, teks model, wilangan tahun) {
+        ieu.merk = merk;
+        ieu.model = model;
+        ieu.tahun = tahun;
+        ieu.kecepatan = 0.0f;
+    }
+    
+    // Method untuk menampilkan info
+    umum void tampilkanInfo() {
+        System.out.println("Merk: " + merk);
+        System.out.println("Model: " + model);
+        System.out.println("Tahun: " + tahun);
+        System.out.println("Kecepatan: " + kecepatan + " km/jam");
+    }
+    
+    // Method untuk menyalakan mesin
+    umum void nyalakanMesin() {
+        System.out.println(merk + " " + model + " mesin dinyalakan!");
+    }
+    
+    // Method untuk mempercepat
+    umum void percepat(desimal tambahan) {
+        kecepatan += tambahan;
+        System.out.println("Kecepatan bertambah jadi " + kecepatan + " km/jam");
+    }
+    
+    // Method untuk mengerem
+    umum void rem(desimal pengurangan) {
+        kecepatan -= pengurangan;
+        upami (kecepatan < 0) {
+            kecepatan = 0;
+        }
+        System.out.println("Kecepatan berkurang jadi " + kecepatan + " km/jam");
+    }
+}
+
+// Class turunan: Mobil
+kelas Mobil turunan Kendaraan {
+    pribadi wilangan jumlahPintu;
+    pribadi teks jenisBahanBakar;
+    
+    // Constructor
+    umum Mobil(teks merk, teks model, wilangan tahun, wilangan jumlahPintu, teks jenisBahanBakar) {
+        super(merk, model, tahun);  // Panggil constructor parent
+        ieu.jumlahPintu = jumlahPintu;
+        ieu.jenisBahanBakar = jenisBahanBakar;
+    }
+    
+    // Override method tampilkanInfo
+    @Override
+    umum void tampilkanInfo() {
+        System.out.println("=== INFO MOBIL ===");
+        super.tampilkanInfo();  // Panggil method parent
+        System.out.println("Jumlah Pintu: " + jumlahPintu);
+        System.out.println("Bahan Bakar: " + jenisBahanBakar);
+    }
+    
+    // Method khusus mobil
+    umum void klakson() {
+        System.out.println("Tin tin! Klakson mobil berbunyi!");
+    }
+    
+    umum void nyalakanAC() {
+        System.out.println("AC mobil dinyalakan. Sejuk!");
+    }
+}
+
+// Class turunan: Motor
+kelas Motor turunan Kendaraan {
+    pribadi wilangan kapasitasMesin;
+    pribadi leres_lepat adaGigi;
+    
+    // Constructor
+    umum Motor(teks merk, teks model, wilangan tahun, wilangan kapasitasMesin, leres_lepat adaGigi) {
+        super(merk, model, tahun);
+        ieu.kapasitasMesin = kapasitasMesin;
+        ieu.adaGigi = adaGigi;
+    }
+    
+    // Override method tampilkanInfo
+    @Override
+    umum void tampilkanInfo() {
+        System.out.println("=== INFO MOTOR ===");
+        super.tampilkanInfo();
+        System.out.println("Kapasitas Mesin: " + kapasitasMesin + " cc");
+        System.out.println("Ada Gigi: " + (adaGigi ? "Ya" : "Tidak (Matic)"));
+    }
+    
+    // Method khusus motor
+    umum void klakson() {
+        System.out.println("Beep beep! Klakson motor berbunyi!");
+    }
+    
+    umum void wheelie() {
+        upami (kecepatan > 30) {
+            System.out.println("Wheelie! Motor berdiri dengan roda belakang!");
+        } tapi {
+            System.out.println("Kecepatan kurang untuk wheelie. Minimal 30 km/jam.");
+        }
+    }
+}
+
+// Class untuk mengelola kendaraan
+kelas GarageManager {
+    pribadi Kendaraan[] daftarKendaraan;
+    pribadi wilangan jumlahKendaraan;
+    
+    umum GarageManager(wilangan kapasitas) {
+        daftarKendaraan = anyar Kendaraan[kapasitas];
+        jumlahKendaraan = 0;
+    }
+    
+    umum void tambahKendaraan(Kendaraan kendaraan) {
+        upami (jumlahKendaraan < daftarKendaraan.length) {
+            daftarKendaraan[jumlahKendaraan] = kendaraan;
+            jumlahKendaraan++;
+            System.out.println("Kendaraan berhasil ditambahkan ke garage!");
+        } tapi {
+            System.out.println("Garage penuh! Tidak bisa menambah kendaraan.");
+        }
+    }
+    
+    umum void tampilkanSemuaKendaraan() {
+        System.out.println("\n=== DAFTAR KENDARAAN DI GARAGE ===");
+        upami (jumlahKendaraan == 0) {
+            System.out.println("Garage kosong.");
+        } tapi {
+            pikeun (wilangan i = 0; i < jumlahKendaraan; i++) {
+                System.out.println("\nKendaraan " + (i + 1) + ":");
+                daftarKendaraan[i].tampilkanInfo();
+            }
+        }
+    }
+}
+
+// Class utama
+umum kelas LatihanOop {
+    umum statis void utama(teks[] args) {
+        System.out.println("=== LATIHAN OOP SUNDALANG ===");
+        System.out.println("Simulasi Garage Kendaraan\n");
+        
+        // Buat objek kendaraan
+        Mobil mobil1 = anyar Mobil("Toyota", "Avanza", 2020, 4, "Bensin");
+        Mobil mobil2 = anyar Mobil("Honda", "Civic", 2019, 4, "Bensin");
+        Motor motor1 = anyar Motor("Yamaha", "NMAX", 2021, 155, lepat);
+        Motor motor2 = anyar Motor("Honda", "CBR150R", 2020, 150, leres);
+        
+        // Buat garage manager
+        GarageManager garage = anyar GarageManager(10);
+        
+        // Tambahkan kendaraan ke garage
+        garage.tambahKendaraan(mobil1);
+        garage.tambahKendaraan(mobil2);
+        garage.tambahKendaraan(motor1);
+        garage.tambahKendaraan(motor2);
+        
+        // Tampilkan semua kendaraan
+        garage.tampilkanSemuaKendaraan();
+        
+        // Demo penggunaan kendaraan
+        System.out.println("\n=== DEMO PENGGUNAAN KENDARAAN ===");
+        
+        // Demo mobil
+        System.out.println("\n--- Demo Mobil Toyota Avanza ---");
+        mobil1.nyalakanMesin();
+        mobil1.percepat(50.0f);
+        mobil1.klakson();
+        mobil1.nyalakanAC();
+        mobil1.rem(20.0f);
+        
+        // Demo motor
+        System.out.println("\n--- Demo Motor Yamaha NMAX ---");
+        motor1.nyalakanMesin();
+        motor1.percepat(40.0f);
+        motor1.klakson();
+        motor1.wheelie();
+        motor1.rem(50.0f);
+        
+        // Demo motor sport
+        System.out.println("\n--- Demo Motor Honda CBR150R ---");
+        motor2.nyalakanMesin();
+        motor2.percepat(60.0f);
+        motor2.wheelie();
+        motor2.rem(30.0f);
+        
+        System.out.println("\n=== DEMO SELESAI ===");
+    }
+}

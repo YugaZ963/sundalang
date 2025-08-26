@@ -1,0 +1,161 @@
+// Contoh program OOP dalam SundaLang
+// File: Jalmi.sunda - Kelas untuk merepresentasikan orang
+
+paket contoh.oop;
+
+asupkeun java.util.List;
+asupkeun java.util.ArrayList;
+
+// Kelas dasar Jalmi (Orang)
+umum kelas Jalmi {
+    pribadi teks ngaran;        // nama
+    pribadi bilangan umur;      // umur
+    pribadi teks alamat;
+    
+    // Konstruktor
+    umum Jalmi(teks ngaran, bilangan umur) {
+        ieu.ngaran = ngaran;
+        ieu.umur = umur;
+        ieu.alamat = "Teu dipikanyaho";  // Tidak diketahui
+    }
+    
+    // Konstruktor lengkap
+    umum Jalmi(teks ngaran, bilangan umur, teks alamat) {
+        ieu.ngaran = ngaran;
+        ieu.umur = umur;
+        ieu.alamat = alamat;
+    }
+    
+    // Getter methods
+    umum teks getNgaran() {
+        mikeun ieu.ngaran;
+    }
+    
+    umum bilangan getUmur() {
+        mikeun ieu.umur;
+    }
+    
+    umum teks getAlamat() {
+        mikeun ieu.alamat;
+    }
+    
+    // Setter methods
+    umum void setNgaran(teks ngaran) {
+        ieu.ngaran = ngaran;
+    }
+    
+    umum void setUmur(bilangan umur) {
+        mun (umur >= 0) {
+            ieu.umur = umur;
+        } sanes {
+            System.out.println("Umur teu tiasa negatif!");
+        }
+    }
+    
+    umum void setAlamat(teks alamat) {
+        ieu.alamat = alamat;
+    }
+    
+    // Method salam
+    umum teks salam() {
+        mikeun "Wilujeng sumping, abdi " + ieu.ngaran + 
+               ", umur abdi " + ieu.umur + " taun.";
+    }
+    
+    // Method untuk cek dewasa
+    umum bener_salah dewasa() {
+        mikeun ieu.umur >= 17;
+    }
+    
+    // Override toString
+    umum teks toString() {
+        mikeun "Jalmi{ngaran='" + ngaran + "', umur=" + umur + 
+               ", alamat='" + alamat + "'}";
+    }
+}
+
+// Kelas turunan Murid
+umum kelas Murid turunan Jalmi {
+    pribadi teks sakola;        // sekolah
+    pribadi bilangan kelas;
+    pribadi daptar<teks> mataPelajaran;
+    
+    umum Murid(teks ngaran, bilangan umur, teks sakola, bilangan kelas) {
+        super(ngaran, umur);
+        ieu.sakola = sakola;
+        ieu.kelas = kelas;
+        ieu.mataPelajaran = anyar ArrayList<>();
+    }
+    
+    umum teks getSakola() {
+        mikeun ieu.sakola;
+    }
+    
+    umum bilangan getKelas() {
+        mikeun ieu.kelas;
+    }
+    
+    umum void tambahMataPelajaran(teks mataPelajaran) {
+        ieu.mataPelajaran.add(mataPelajaran);
+    }
+    
+    umum daptar<teks> getMataPelajaran() {
+        mikeun ieu.mataPelajaran;
+    }
+    
+    // Override method salam
+    umum teks salam() {
+        mikeun "Wilujeng sumping, abdi " + getNgaran() + 
+               ", murid kelas " + ieu.kelas + " di " + ieu.sakola + ".";
+    }
+    
+    umum void tampilkanMataPelajaran() {
+        System.out.println("Mata pelajaran " + getNgaran() + ":");
+        pikeun (teks mp : ieu.mataPelajaran) {
+            System.out.println("- " + mp);
+        }
+    }
+}
+
+// Kelas untuk demo
+umum kelas DemoJalmi {
+    umum statis void main(teks[] args) {
+        System.out.println("=== Demo Kelas Jalmi ===");
+        
+        // Buat objek Jalmi
+        Jalmi jalmi1 = anyar Jalmi("Asep Surasep", 25, "Bandung");
+        System.out.println(jalmi1.salam());
+        System.out.println("Dewasa: " + jalmi1.dewasa());
+        System.out.println();
+        
+        // Buat objek Murid
+        Murid murid1 = anyar Murid("Siti Nurhaliza", 16, "SMAN 1 Bandung", 11);
+        murid1.tambahMataPelajaran("Matematika");
+        murid1.tambahMataPelajaran("Fisika");
+        murid1.tambahMataPelajaran("Bahasa Sunda");
+        
+        System.out.println(murid1.salam());
+        System.out.println("Dewasa: " + murid1.dewasa());
+        murid1.tampilkanMataPelajaran();
+        System.out.println();
+        
+        // Demo daptar (List)
+        daptar<Jalmi> daftarJalmi = anyar ArrayList<>();
+        daftarJalmi.add(jalmi1);
+        daftarJalmi.add(murid1);
+        
+        System.out.println("=== Daftar Jalmi ===");
+        pikeun (Jalmi j : daftarJalmi) {
+            System.out.println(j.toString());
+        }
+        
+        // Demo exception handling
+        coba {
+            Jalmi jalmiSalah = anyar Jalmi("", -5);
+        } tangkep (Exception e) {
+            System.out.println("Aya kasalahan: " + e.getMessage());
+        } ahirna {
+            System.out.println("Program réngsé.");
+        }
+    }
+}

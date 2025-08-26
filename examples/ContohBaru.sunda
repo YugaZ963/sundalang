@@ -1,0 +1,164 @@
+// Contoh program SundaLang dengan kata kunci yang diperbaiki
+paket contoh.baru;
+
+lebetkeun java.util.ArrayList;
+lebetkeun java.util.Scanner;
+
+umum kelas ContohBaru {
+    pribadi statis Scanner scanner = anyar Scanner(System.in);
+    
+    umum statis void utama(teks[] args) {
+        System.out.println("=== Wilujeng Sumping ka SundaLang Anyar ===");
+        System.out.println("Program ieu ngagunakeun kata kunci anu geus diperbaiki");
+        
+        // Variabel dengan tipe data anyar
+        wilangan umur = 25;
+        teks ngaran = "Asep Surasep";
+        desimal tinggi = 170.5f;
+        leres_lepat aktif = leres;
+        
+        // Tampilkeun informasi
+        tampilkeunInfo(ngaran, umur, tinggi, aktif);
+        
+        // Coba kontrol alur
+        cobaKontrolAlur();
+        
+        // Coba exception handling
+        cobaExceptionHandling();
+        
+        System.out.println("\nProgram réngsé. Hatur nuhun!");
+    }
+    
+    pribadi statis void tampilkeunInfo(teks ngaran, wilangan umur, desimal tinggi, leres_lepat aktif) {
+        System.out.println("\n=== Informasi Jalmi ===");
+        System.out.println("Ngaran: " + ngaran);
+        System.out.println("Umur: " + umur + " taun");
+        System.out.println("Tinggi: " + tinggi + " cm");
+        
+        // Gunakeun kata kunci anyar pikeun kondisi
+        upami (aktif jeung umur >= 17) {
+            System.out.println("Status: Dewasa jeung aktif");
+        } lamun (henteu aktif) {
+            System.out.println("Status: Teu aktif");
+        } tapi {
+            System.out.println("Status: Can budak");
+        }
+    }
+    
+    pribadi statis void cobaKontrolAlur() {
+        System.out.println("\n=== Coba Kontrol Alur ===");
+        
+        // For loop
+        System.out.println("Hitung ti 1 nepi ka 5:");
+        pikeun (wilangan i = 1; i <= 5; i++) {
+            upami (i == 3) {
+                System.out.println("Skip angka " + i);
+                tuluykeun;
+            }
+            System.out.println("Angka: " + i);
+        }
+        
+        // While loop dengan kata kunci anyar
+        System.out.println("\nHitung mundur:");
+        wilangan j = 3;
+        bari (j > 0) {
+            System.out.println(j);
+            j--;
+        }
+        
+        // Switch dengan kata kunci anyar
+        wilangan poé = 2;
+        System.out.println("\nPoé ka-" + poé + " nyaéta:");
+        pilih (poé) {
+            kasus 1:
+                System.out.println("Senén");
+                stop;
+            kasus 2:
+                System.out.println("Salasa");
+                stop;
+            kasus 3:
+                System.out.println("Rebo");
+                stop;
+            standar:
+                System.out.println("Poé séjén");
+        }
+    }
+    
+    pribadi statis void cobaExceptionHandling() {
+        System.out.println("\n=== Coba Exception Handling ===");
+        
+        coba {
+            wilangan hasil = bagiAngka(10, 0);
+            System.out.println("Hasil: " + hasil);
+        } cokot (ArithmeticException e) {
+            System.out.println("Kasalahan: " + e.getMessage());
+        } ahirna {
+            System.out.println("Blok ahirna dieksekusi");
+        }
+    }
+    
+    pribadi statis wilangan bagiAngka(wilangan a, wilangan b) {
+        upami (b == 0) {
+            buang anyar ArithmeticException("Teu bisa dibagi ku nol!");
+        }
+        balikkeun a / b;
+    }
+}
+
+// Kelas pikeun nunjukkeun OOP
+umum kelas Jalmi {
+    dijaga teks ngaran;
+    dijaga wilangan umur;
+    pribadi leres_lepat aktif;
+    
+    umum Jalmi(teks ngaran, wilangan umur) {
+        ieu.ngaran = ngaran;
+        ieu.umur = umur;
+        ieu.aktif = leres;
+    }
+    
+    umum teks getNgaran() {
+        balikkeun ieu.ngaran;
+    }
+    
+    umum void setNgaran(teks ngaran) {
+        upami (ngaran != kosong jeung !ngaran.isEmpty()) {
+            ieu.ngaran = ngaran;
+        } tapi {
+            System.out.println("Ngaran teu tiasa kosong!");
+        }
+    }
+    
+    umum leres_lepat dewasa() {
+        balikkeun ieu.umur >= 17;
+    }
+    
+    umum teks toString() {
+        balikkeun "Jalmi{ngaran='" + ngaran + "', umur=" + umur + ", aktif=" + aktif + "}";
+    }
+}
+
+// Kelas turunan
+umum kelas Murid turun_ti Jalmi {
+    pribadi teks sakola;
+    pribadi wilangan kelas;
+    
+    umum Murid(teks ngaran, wilangan umur, teks sakola, wilangan kelas) {
+        indung(ngaran, umur);
+        ieu.sakola = sakola;
+        ieu.kelas = kelas;
+    }
+    
+    umum teks getSakola() {
+        balikkeun ieu.sakola;
+    }
+    
+    umum wilangan getKelas() {
+        balikkeun ieu.kelas;
+    }
+    
+    umum teks toString() {
+        balikkeun "Murid{ngaran='" + ngaran + "', umur=" + umur + 
+               ", sakola='" + sakola + "', kelas=" + kelas + "}";
+    }
+}
